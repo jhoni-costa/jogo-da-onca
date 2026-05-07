@@ -1,0 +1,273 @@
+.app-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1200px;
+  padding: 20px;
+}
+
+.game-title {
+  font-size: 3rem;
+  font-weight: 900;
+  text-align: center;
+  margin-bottom: 10px;
+  background: linear-gradient(to right, #00ff88, #ff007f);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(0, 255, 136, 0.4));
+}
+
+.slot-machine-container {
+  padding: 30px;
+  border: 2px solid var(--border-glow);
+  box-shadow: 0 0 40px rgba(0, 255, 136, 0.2), inset 0 0 20px rgba(0, 255, 136, 0.1);
+  border-radius: 30px;
+  position: relative;
+}
+
+.slot-grid {
+  display: flex;
+  gap: 15px;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 15px;
+  border-radius: 15px;
+  overflow: hidden;
+  position: relative;
+}
+
+.reel {
+  width: 160px;
+  height: 480px; /* 3 symbols of 160px */
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.reel-content {
+  display: flex;
+  flex-direction: column;
+  transition: transform 2s cubic-bezier(0.1, 0.7, 0.1, 1);
+}
+
+.reel.spinning .reel-content {
+  /* Using CSS animation for the blur effect when spinning */
+  filter: blur(2px);
+  animation: spinReel 0.2s linear infinite;
+}
+
+@keyframes spinReel {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-160px); }
+}
+
+.symbol {
+  width: 160px;
+  height: 160px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+}
+
+.symbol img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+  transition: all 0.3s ease;
+}
+
+.symbol.win-symbol img {
+  animation: winPulse 1s ease-in-out infinite;
+  filter: drop-shadow(0 0 15px gold);
+}
+
+.control-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 20px;
+  margin-top: 20px;
+  gap: 20px;
+}
+
+.info-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 10px 20px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-width: 150px;
+}
+
+.info-label {
+  font-size: 0.9rem;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.info-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: white;
+}
+
+.bet-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bet-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bet-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.1);
+}
+
+.spin-btn {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, #00ff88 0%, #00dfd8 100%) !important;
+  color: #000 !important;
+  box-shadow: 0 0 40px rgba(0, 255, 136, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.5);
+  border: 5px solid rgba(255, 255, 255, 0.2) !important;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: pulseButton 2s infinite;
+}
+
+@keyframes pulseButton {
+  0% { transform: scale(1); box-shadow: 0 0 30px rgba(0, 255, 136, 0.6); }
+  50% { transform: scale(1.08); box-shadow: 0 0 50px rgba(0, 255, 136, 0.9); }
+  100% { transform: scale(1); box-shadow: 0 0 30px rgba(0, 255, 136, 0.6); }
+}
+
+.spin-btn:disabled {
+  animation: none;
+  opacity: 0.7;
+}
+
+.win-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.8);
+  padding: 30px 50px;
+  border-radius: 20px;
+  border: 2px solid gold;
+  box-shadow: 0 0 50px gold;
+  text-align: center;
+  z-index: 100;
+  animation: fadeInOut 3s forwards;
+}
+
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(0.8); }
+  10% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -60%) scale(1.2); }
+}
+
+.win-text {
+  font-size: 3rem;
+  font-weight: 900;
+  color: gold;
+  text-shadow: 0 0 20px gold;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.big-win-text {
+  font-size: 4rem;
+  color: #ff007f;
+  text-shadow: 0 0 20px #ff007f, 0 0 40px gold;
+}
+
+.win-amount {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: white;
+}
+
+.loss-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.8);
+  padding: 20px 40px;
+  border-radius: 20px;
+  border: 2px solid #ff4444;
+  box-shadow: 0 0 30px rgba(255, 68, 68, 0.4);
+  text-align: center;
+  z-index: 100;
+  animation: fadeInOut 2s forwards;
+}
+
+.loss-text {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #ff4444;
+  text-shadow: 0 0 10px rgba(255, 68, 68, 0.5);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+.multiplier-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: linear-gradient(45deg, #ff007f, #ff00ff);
+  color: white;
+  padding: 5px 15px;
+  border-radius: 50px;
+  font-weight: 900;
+  font-size: 0.9rem;
+  z-index: 10;
+  box-shadow: 0 0 20px rgba(255, 0, 127, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+}
+
+.pulse-fast {
+  animation: pulseFast 0.5s infinite alternate;
+}
+
+@keyframes pulseFast {
+  from { transform: scale(1); filter: brightness(1); }
+  to { transform: scale(1.1); filter: brightness(1.5); }
+}
+
+.loss-subtext {
+  font-size: 1.2rem;
+  color: #aaa;
+}
