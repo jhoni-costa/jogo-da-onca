@@ -1,59 +1,34 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import {
+  MAX_BET,
+  MIN_BET,
+  SYMBOL_FALLBACKS,
+  SYMBOL_IMAGES,
+  SYMBOL_LABELS
+} from './gameConfig.js';
 import { useGameEngine } from './useGameEngine';
 import './App.css';
 
-// Symbol Image Mapping
-const SYMBOL_IMAGES = {
-  'onca': '/img/onca.png',
-  'mico': '/img/mico.png',
-  'arara': '/img/arara.png',
-  'boto': '/img/boto.png',
-  'tucano': '/img/tucano.png',
-  'jacare': '/img/jacare.png',
-  'capivara': '/img/capivara.png',
-  'tatu': '/img/tatu.png',
-  'vitoria_regia': '/img/vitoria_regia.png'
-};
-
 const Symbol = ({ name, isWin }) => {
-  const [imgError, setImgError] = useState(false);
-
-  useEffect(() => {
-    setImgError(false);
-  }, [name]);
-
-  const emojiMap = {
-    'onca': '🐆', 'mico': '🐒', 'arara': '🦜', 'boto': '🐬', 
-    'tucano': '🦤', 'jacare': '🐊', 'capivara': '🦦', 'tatu': '🦔', 'vitoria_regia': '🪷'
-  };
-
-  const bgMap = {
-    'onca': '#ffd700', 'mico': '#ff8c00', 'arara': '#ff4500', 'boto': '#ff69b4', 
-    'tucano': '#00ced1', 'jacare': '#32cd32', 'capivara': '#8b4513', 'tatu': '#a0522d', 'vitoria_regia': '#2e8b57'
-  };
+  const [failedImageName, setFailedImageName] = useState(null);
+  const fallback = SYMBOL_FALLBACKS[name] ?? { emoji: '?', color: 'grey' };
+  const hasImageError = failedImageName === name;
 
   return (
     <div className={`symbol ${isWin ? 'win-symbol' : ''}`}>
-      {name && SYMBOL_IMAGES[name] && !imgError ? (
+      {name && SYMBOL_IMAGES[name] && !hasImageError ? (
         <img 
           src={SYMBOL_IMAGES[name]} 
-          alt={name} 
-          onError={() => setImgError(true)}
+          alt={SYMBOL_LABELS[name] ?? name}
+          onError={() => setFailedImageName(name)}
         />
       ) : (
-        <div style={{ 
-          width: '90%', 
-          height: '90%', 
-          background: bgMap[name] || 'grey', 
-          borderRadius: '50%',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          fontSize: '4rem',
-          boxShadow: 'inset 0 0 15px rgba(0,0,0,0.5)',
-          textShadow: '0 4px 8px rgba(0,0,0,0.5)'
-        }}>
-          {emojiMap[name] || '❓'}
+        <div
+          className="symbol-fallback"
+          style={{ background: fallback.color }}
+          aria-label={SYMBOL_LABELS[name] ?? 'Simbolo desconhecido'}
+        >
+          {fallback.emoji}
         </div>
       )}
     </div>
@@ -61,7 +36,6 @@ const Symbol = ({ name, isWin }) => {
 };
 
 const Reel = ({ column, isSpinning, winningPositions, colIndex }) => {
-  // Determine if a cell in this column is part of a win
   const isWin = (rowIndex) => {
     return winningPositions.some(pos => pos.r === rowIndex && pos.c === colIndex);
   };
@@ -69,10 +43,9 @@ const Reel = ({ column, isSpinning, winningPositions, colIndex }) => {
   return (
     <div className={`reel ${isSpinning ? 'spinning' : ''}`}>
       <div className="reel-content">
-        {/* We display the 3 symbols */}
-        <Symbol name={column[0]} isWin={isWin(0)} />
-        <Symbol name={column[1]} isWin={isWin(1)} />
-        <Symbol name={column[2]} isWin={isWin(2)} />
+        {column.map((symbol, rowIndex) => (
+          <Symbol key={`${rowIndex}-${symbol}`} name={symbol} isWin={isWin(rowIndex)} />
+        ))}
       </div>
     </div>
   );
@@ -90,40 +63,7 @@ function App() {
     decreaseBet
   } = useGameEngine(100); // 100 initial balance
 
-  const [displayWin, setDisplayWin] = useState(false);
-  const [displayLoss, setDisplayLoss] = useState(false);
-
-  const [hasSpun, setHasSpun] = useState(false);
-
-  useEffect(() => {
-    if (isSpinning) {
-      setHasSpun(true);
-      setDisplayWin(false);
-      setDisplayLoss(false);
-    }
-  }, [isSpinning]);
-
-  useEffect(() => {
-    if (!isSpinning && hasSpun) {
-      if (winInfo.totalWin > 0) {
-        setDisplayWin(true);
-        const timer = setTimeout(() => setDisplayWin(false), 3000);
-        return () => clearTimeout(timer);
-      } else {
-        setDisplayLoss(true);
-        const timer = setTimeout(() => setDisplayLoss(false), 2000);
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [winInfo, isSpinning, hasSpun]);
-
-  // Transpose grid to get columns for the reels
-  // grid is [row][col] -> we need [col][row]
-  const columns = [
-    [grid[0][0], grid[1][0], grid[2][0]],
-    [grid[0][1], grid[1][1], grid[2][1]],
-    [grid[0][2], grid[1][2], grid[2][2]]
-  ];
+  const columns = grid[0].map((_, colIndex) => grid.map((row) => row[colIndex]));
 
   const allWinningPositions = winInfo.lines.flatMap(line => line.positions);
 
@@ -133,8 +73,8 @@ function App() {
       
       <div className="glass-panel slot-machine-container">
         
-        {displayWin && (
-          <div className="win-overlay">
+        {winInfo.status === 'won' && (
+          <div className="win-overlay" key={`win-${winInfo.spinId}`} role="status" aria-live="polite">
             <div className={`win-text ${winInfo.isBigWin ? 'big-win-text' : ''}`}>
               {winInfo.isBigWin ? 'BIG WIN!' : 'GANHOU!'}
             </div>
@@ -142,8 +82,8 @@ function App() {
           </div>
         )}
 
-        {displayLoss && (
-          <div className="loss-overlay">
+        {winInfo.status === 'lost' && (
+          <div className="loss-overlay" key={`loss-${winInfo.spinId}`} role="status" aria-live="polite">
             <div className="loss-text">NÃO FOI DESSA VEZ</div>
             <div className="loss-subtext">Tente novamente!</div>
           </div>
@@ -176,9 +116,23 @@ function App() {
         <div className="info-box">
           <span className="info-label">Aposta</span>
           <div className="bet-controls">
-            <button className="bet-btn" onClick={decreaseBet} disabled={isSpinning || bet <= 10}>-</button>
+            <button
+              className="bet-btn"
+              onClick={decreaseBet}
+              disabled={isSpinning || bet <= MIN_BET}
+              aria-label="Diminuir aposta"
+            >
+              -
+            </button>
             <span className="info-value">R$ {bet.toFixed(2)}</span>
-            <button className="bet-btn" onClick={increaseBet} disabled={isSpinning || bet >= balance || bet >= 1000}>+</button>
+            <button
+              className="bet-btn"
+              onClick={increaseBet}
+              disabled={isSpinning || bet >= balance || bet >= MAX_BET}
+              aria-label="Aumentar aposta"
+            >
+              +
+            </button>
           </div>
         </div>
 
@@ -186,6 +140,7 @@ function App() {
           className="btn btn-primary spin-btn" 
           onClick={spin}
           disabled={isSpinning || balance < bet}
+          aria-label="Girar rolos"
         >
           {isSpinning ? '...' : 'GIRAR'}
         </button>

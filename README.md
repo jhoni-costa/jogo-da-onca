@@ -43,6 +43,35 @@ Uma mini-game de slot machine (caça-níquel) com temática brasileira, desenvol
 - O objetivo é alinhar 3 símbolos iguais em uma das 5 linhas de pagamento.
 - A **Onça** é o símbolo mais valioso e também o **Coringa** do jogo.
 - Vitórias com valores altos (20x a aposta) disparam o efeito de **BIG WIN**.
+- As linhas válidas são as 3 horizontais e as 2 diagonais.
+- A aposta mínima é R$ 5,00 e a máxima é R$ 1.000,00.
+- Este projeto é uma demonstração visual/educacional, sem dinheiro real.
+
+## 💰 Tabela de Pagamento
+
+Os valores abaixo são multiplicados pela aposta e pelo multiplicador ativo:
+
+| Símbolo | Pagamento |
+| --- | ---: |
+| Onça | 500x |
+| Mico | 100x |
+| Arara | 50x |
+| Boto | 25x |
+| Tucano | 10x |
+| Jacaré | 5x |
+| Capivara | 2x |
+| Tatu | 1x |
+| Vitória-Régia | 0.5x |
+
+## ✅ Qualidade
+
+Execute os comandos abaixo antes de publicar mudanças:
+
+```bash
+npm run lint
+npm run test
+npm run build
+```
 
 ---
 Desenvolvido com ❤️ para a cultura brasileira.
